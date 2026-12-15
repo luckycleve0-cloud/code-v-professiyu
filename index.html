@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Код в профессию — СМТ «Импульс»</title>
+<style>
+  :root { --ink:#12233a; --muted:#5d748b; --line:#d7e3ef; --bg:#f2f7fc; --card:#fff; --blue:#1e6fe6; --green:#0f9d76; --red:#d9534f; --amber:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 "Segoe UI", Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  a { color:inherit; }
+  .wrap { max-width:1060px; margin:0 auto; padding:22px 18px 40px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:17px; }
+  .logo b { width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#123a63,#0f9d76); color:#fff; font-size:14px; }
+  .badge { font-size:12px; padding:5px 10px; border-radius:999px; background:#e7f2ff; color:#155bc0; font-weight:700; }
+  .hero { background:linear-gradient(135deg,#102b47,#144b68 60%,#0f7d6d); color:#fff; border-radius:24px; padding:30px 28px; margin-bottom:18px; position:relative; overflow:hidden; }
+  .hero:after { content:"</>"; position:absolute; right:20px; bottom:-28px; font:900 140px/1 Consolas, monospace; color:rgba(255,255,255,.08); }
+  .kicker { text-transform:uppercase; letter-spacing:1.6px; font-size:11.5px; font-weight:800; color:#a6eff0; }
+  .hero h1 { font-size:clamp(30px,5vw,46px); line-height:1.03; letter-spacing:-1.3px; margin:8px 0 8px; }
+  .hero p { margin:0; max-width:650px; color:rgba(255,255,255,.82); font-size:15px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .chip { font-size:12px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; box-shadow:0 8px 28px rgba(30,60,95,.06); }
+  .steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .step { font-size:12px; font-weight:700; padding:7px 11px; border-radius:999px; background:#eef4fb; color:#5d748b; }
+  .step.active { background:var(--blue); color:#fff; }
+  .step.done { background:#e5f7f0; color:#0b765b; }
+  .q { font-size:20px; line-height:1.25; letter-spacing:-.3px; margin:4px 0 6px; }
+  .sub { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  code, pre { font-family:Consolas, "Courier New", monospace; }
+  pre { background:#0f1d2e; color:#dcecff; border-radius:14px; padding:16px 18px; overflow:auto; font-size:14px; line-height:1.55; margin:0 0 14px; }
+  pre .line { display:block; border-radius:6px; padding:1px 6px; margin:0 -6px; }
+  .opts { display:grid; gap:8px; }
+  .opt { text-align:left; display:flex; gap:10px; align-items:flex-start; background:#f7fafd; border:1.5px solid #dfe9f4; border-radius:13px; padding:12px 14px; cursor:pointer; font:inherit; color:var(--ink); }
+  .opt:hover { border-color:#8dbbff; background:#f0f7ff; }
+  .opt.correct { border-color:#3bb58a; background:#ecfbf5; }
+  .opt.wrong { border-color:#e28b87; background:#fff1f0; }
+  .opt b { width:24px; height:24px; flex:0 0 24px; border-radius:8px; background:#e7effa; display:flex; align-items:center; justify-content:center; font-size:12px; color:#31577f; }
+  .opt.correct b { background:#0f9d76; color:#fff; } .opt.wrong b { background:#d9534f; color:#fff; }
+  .feedback { margin-top:12px; font-size:13.5px; border-radius:12px; padding:10px 12px; display:none; }
+  .feedback.ok { display:block; background:#ecfbf5; color:#096447; border:1px solid #b7e8d7; }
+  .feedback.bad { display:block; background:#fff1f0; color:#9a2b27; border:1px solid #f3c1be; }
+  .btn { border:0; border-radius:12px; padding:11px 18px; font:inherit; font-weight:700; cursor:pointer; background:var(--blue); color:#fff; }
+  .btn:hover { filter:brightness(1.06); }
+  .btn.secondary { background:#eaf2fb; color:#204464; }
+  .btn.ghost { background:transparent; border:1.5px solid #cfdcea; color:#31577f; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .net { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:8px 0 14px; }
+  .node { border:1.5px dashed #cddae8; border-radius:14px; padding:14px 10px; text-align:center; background:#f8fbfe; cursor:pointer; user-select:none; }
+  .node .ico { font-size:24px; display:block; margin-bottom:4px; }
+  .node b { font-size:13px; display:block; } .node span { font-size:11px; color:var(--muted); }
+  .node.picked { border-style:solid; border-color:#3bb58a; background:#ecfbf5; cursor:default; }
+  .node.current { border-color:#8dbbff; background:#eef6ff; animation:pulse 1.4s infinite; }
+  .node.wrong { border-color:#e28b87; background:#fff1f0; animation:shake .25s; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 4px rgba(30,111,230,.12); } }
+  @keyframes shake { 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
+  .net-line { height:6px; background:#eaf2fa; border-radius:99px; overflow:hidden; margin:8px 0 2px; }
+  .net-line i { display:block; height:100%; width:0; background:linear-gradient(90deg,#1e6fe6,#0f9d76); transition:width .3s; }
+  .game { display:grid; grid-template-columns:1fr 280px; gap:16px; align-items:start; }
+  .board { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; background:#eef4fb; border:1px solid #dbe6f1; border-radius:16px; padding:8px; }
+  .cell { aspect-ratio:1; border-radius:10px; background:#fff; border:1px solid #e1ebf5; display:flex; align-items:center; justify-content:center; font-size:22px; min-height:48px; }
+  .cell.wall { background:#dce7f3; color:#9eb1c4; font-size:18px; }
+  .cell.start { background:#eef6ff; }
+  .cell.target { background:#e9fbf4; border-color:#8ed9bf; }
+  .cell.robot { background:#e3efff; border-color:#7fb0ff; }
+  .cell.path { background:#f4f9ff; }
+  .cmd { display:flex; gap:6px; flex-wrap:wrap; min-height:42px; background:#f7fafd; border:1px solid #dfe9f4; border-radius:12px; padding:7px; margin:8px 0; }
+  .cmd span { width:30px; height:30px; border-radius:8px; background:#e9f2ff; color:#1b5ec9; display:inline-flex; align-items:center; justify-content:center; font-weight:800; }
+  .pad { display:grid; grid-template-columns:repeat(3,44px); gap:6px; justify-content:center; margin:10px 0 4px; }
+  .pad .btn { padding:9px 0; border-radius:10px; font-size:16px; }
+  .pad .blank { visibility:hidden; }
+  .status { font-size:12.5px; color:var(--muted); min-height:20px; margin-top:6px; }
+  .result { text-align:center; padding:18px 8px 6px; }
+  .result .big { font-size:42px; margin-bottom:6px; }
+  .result h2 { font-size:26px; margin:0 0 6px; letter-spacing:-.6px; }
+  .result p { color:var(--muted); max-width:560px; margin:0 auto 14px; }
+  .score { display:inline-flex; gap:8px; margin:6px 0 14px; }
+  .score span { width:34px; height:34px; border-radius:10px; background:#eaf2fb; display:flex; align-items:center; justify-content:center; font-weight:800; color:#31577f; }
+  .score span.on { background:#0f9d76; color:#fff; }
+  footer { color:var(--muted); font-size:12px; margin-top:18px; text-align:center; }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#102943; color:#fff; padding:10px 16px; border-radius:12px; font-size:13.5px; opacity:0; pointer-events:none; transition:.2s; z-index:5; }
+  .toast.show { opacity:1; }
+  @media (max-width:800px) { .game { grid-template-columns:1fr; } .net { grid-template-columns:repeat(2,1fr); } .hero { padding:24px 20px; } pre { font-size:12.5px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><b>СМТ</b> Импульс · Код в профессию</div>
+    <div class="badge">Профориентационная игра · 09.02.07</div>
+  </header>
+
+  <div class="hero">
+    <div class="kicker">Сосновоборский многопрофильный техникум «Импульс»</div>
+    <h1>Код в профессию</h1>
+    <p>Ты — стажёр IT-отдела техникума. Сегодня нужно запустить «умный кабинет»: найти ошибку в коде, собрать сеть и запрограммировать робота. Три задания — три шага в профессию.</p>
+    <div class="chips"><span class="chip">5–10 минут</span><span class="chip">3 уровня</span><span class="chip">без установки</span><span class="chip">телефон и ПК</span></div>
+  </div>
+
+  <main class="panel" id="game">
+    <div id="app"></div>
+  </main>
+  <footer>Игра создана студентами СМТ «Импульс» · специальность 09.02.07 «Информационные системы и программирование» · 2026</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const state = { level: 0, score: 0, bonus: 0 };
+const app = document.getElementById('app');
+const toast = document.getElementById('toast');
+let toastTimer;
+function showToast(text) { toast.textContent = text; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 1600); }
+function steps() {
+  const names = ['1. Найди баг', '2. Собери сеть', '3. Запрограммируй робота'];
+  return `<div class="steps">${names.map((n, i) => `<span class="step ${i === state.level ? 'active' : (i < state.level ? 'done' : '')}">${i < state.level ? '✓ ' : ''}${n}</span>`).join('')}</div>`;
+}
+
+function renderStart() {
+  app.innerHTML = `<div class="result">
+    <div class="big">🧭</div>
+    <h2>Готов проверить себя?</h2>
+    <p>Внутри — три коротких задания. Ошибка не страшна: можно попробовать ещё раз. В конце — небольшой результат и приглашение узнать больше о специальности.</p>
+    <div class="actions" style="justify-content:center">
+      <button class="btn" onclick="startGame()">Начать игру</button>
+      <a class="btn secondary" href="https://www.satehm.ru" target="_blank" rel="noopener" style="text-decoration:none">Сайт техникума</a>
+    </div>
+  </div>`;
+}
+
+function startGame() { state.level = 0; state.score = 0; state.bonus = 0; renderLevel(); }
+
+function renderLevel() {
+  if (state.level === 0) renderBug();
+  else if (state.level === 1) renderNetwork();
+  else if (state.level === 2) renderRobot();
+}
+
+// ---------- Level 1: find bug ----------
+function renderBug() {
+  app.innerHTML = `${steps()}
+    <div class="q">Уровень 1. Найди баг</div>
+    <p class="sub">Стажёр написал функцию для среднего арифметического. Она работает неправильно. Выбери строку, в которой ошибка.</p>
+    <pre id="code"><span class="line" data-line="0">def average(a, b):</span><span class="line" data-line="1">    return a + b / 2</span><span class="line" data-line="2">print(average(4, 6))</span></pre>
+    <div class="opts">
+      <button class="opt" data-line="0"><b>1</b><div><code>def average(a, b):</code><br><span style="color:#5d748b;font-size:12.5px">Объявление функции</span></div></button>
+      <button class="opt" data-line="1"><b>2</b><div><code>return a + b / 2</code><br><span style="color:#5d748b;font-size:12.5px">Возврат результата</span></div></button>
+      <button class="opt" data-line="2"><b>3</b><div><code>print(average(4, 6))</code><br><span style="color:#5d748b;font-size:12.5px">Вызов функции</span></div></button>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div class="actions"><button class="btn ghost" onclick="renderStart()">На главную</button></div>`;
+  document.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
+    const fb = document.getElementById('fb');
+    const line = btn.dataset.line;
+    document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+    document.querySelector(`.line[data-line="${line}"]`)?.classList.add('wrong');
+    if (line === '1') {
+      btn.classList.add('correct');
+      document.querySelector('.line[data-line="1"]').classList.remove('wrong');
+      document.querySelector('.line[data-line="1"]').style.background = 'rgba(15,157,118,.35)';
+      state.score += 1;
+      fb.className = 'feedback ok';
+      fb.innerHTML = '<b>Верно!</b> Деление выполняется раньше сложения: <code>a + (b / 2)</code>. Нужно <code>(a + b) / 2</code> — иначе при 4 и 6 получится 7, а не 5.';
+      setTimeout(() => { state.level = 1; renderLevel(); }, 1500);
+    } else {
+      btn.classList.add('wrong');
+      const correct = document.querySelector('.opt[data-line="1"]');
+      correct.classList.add('correct');
+      document.querySelector('.line[data-line="1"]').style.background = 'rgba(15,157,118,.35)';
+      fb.className = 'feedback bad';
+      fb.innerHTML = '<b>Не совсем.</b> Посмотри на приоритет операций: деление выполняется раньше сложения. Правильный ответ — строка 2. Запомни: <code>(a + b) / 2</code>.';
+      setTimeout(() => { state.level = 1; renderLevel(); }, 2600);
+    }
+  }));
+}
+
+// ---------- Level 2: network order ----------
+const netOrder = [
+  { id: 'pc', ico: '💻', name: 'ПК студента', hint: 'рабочее место' },
+  { id: 'switch', ico: '🔀', name: 'Коммутатор', hint: 'объединяет устройства' },
+  { id: 'router', ico: '📡', name: 'Роутер', hint: 'выход в сеть' },
+  { id: 'internet', ico: '🌐', name: 'Интернет', hint: 'внешняя сеть' },
+];
+let netPicked = [];
+function renderNetwork() {
+  netPicked = [];
+  app.innerHTML = `${steps()}
+    <div class="q">Уровень 2. Собери сеть</div>
+    <p class="sub">Чтобы «умный кабинет» заработал, соедини устройства в правильном порядке: от компьютера к внешней сети. Нажимай на карточки по очереди.</p>
+    <div class="net" id="net">${netOrder.map(n => `<div class="node" data-id="${n.id}"><span class="ico">${n.ico}</span><b>${n.name}</b><span>${n.hint}</span></div>`).join('')}</div>
+    <div class="net-line"><i id="netBar"></i></div>
+    <div class="status" id="netStatus">Выбрано: 0 из 4</div>
+    <div class="feedback" id="fb"></div>
+    <div class="actions"><button class="btn ghost" onclick="renderStart()">На главную</button></div>`;
+  document.querySelectorAll('.node').forEach(node => node.addEventListener('click', () => {
+    if (node.classList.contains('picked')) return;
+    const expected = netOrder[netPicked.length].id;
+    if (node.dataset.id === expected) {
+      node.classList.add('picked');
+      netPicked.push(node.dataset.id);
+      document.getElementById('netBar').style.width = `${netPicked.length / 4 * 100}%`;
+      document.getElementById('netStatus').textContent = `Выбрано: ${netPicked.length} из 4`;
+      if (netPicked.length === 4) {
+        state.score += 1;
+        const fb = document.getElementById('fb');
+        fb.className = 'feedback ok';
+        fb.innerHTML = '<b>Сеть собрана!</b> ПК → коммутатор → роутер → интернет. Именно так данные из кабинета попадают в локальную сеть и во внешний мир.';
+        setTimeout(() => { state.level = 2; renderLevel(); }, 1800);
+      }
+    } else {
+      node.classList.add('wrong');
+      setTimeout(() => node.classList.remove('wrong'), 500);
+      const fb = document.getElementById('fb');
+      fb.className = 'feedback bad';
+      fb.innerHTML = `<b>Пока не тот элемент.</b> Сейчас нужен «${netOrder[netPicked.length].name}». Подумай, через что сигнал идёт от компьютера дальше.`;
+    }
+  }));
+}
+
+// ---------- Level 3: program robot ----------
+const COLS = 5, ROWS = 4;
+const walls = new Set(['1,1', '2,1', '3,2', '1,3']);
+const start = { x: 0, y: 0 };
+const target = { x: 4, y: 3 };
+let robot = { ...start };
+let commands = [];
+let running = false;
+function renderRobot() {
+  robot = { ...start }; commands = []; running = false;
+  app.innerHTML = `${steps()}
+    <div class="q">Уровень 3. Запрограммируй робота</div>
+    <p class="sub">Робот стоит в левом верхнем углу и должен попасть к серверу (🎯). Собери команды стрелками, затем нажми «Запустить». Стены и границы — препятствия.</p>
+    <div class="game">
+      <div>
+        <div class="board" id="board"></div>
+        <div class="actions" style="margin-top:10px"><button class="btn" id="runBtn" onclick="runRobot()">▶ Запустить</button><button class="btn ghost" onclick="clearRobot()">Очистить</button></div>
+        <div class="status" id="robotStatus">Команд: 0</div>
+      </div>
+      <div>
+        <div class="cmd" id="cmdList"><span style="background:transparent;color:#8ba0b5;font-weight:500;font-size:12px;width:auto;height:auto">Здесь появятся команды</span></div>
+        <div class="pad">
+          <span class="blank"></span><button class="btn secondary" onclick="addCmd('U')">↑</button><span class="blank"></span>
+          <button class="btn secondary" onclick="addCmd('L')">←</button><button class="btn secondary" onclick="addCmd('D')">↓</button><button class="btn secondary" onclick="addCmd('R')">→</button>
+        </div>
+        <p class="sub" style="font-size:12px;margin:8px 0 0">Кнопки добавляют команды в очередь. Робот выполнит их по порядку.</p>
+      </div>
+    </div>`;
+  drawBoard();
+  drawCmds();
+}
+function drawBoard() {
+  const board = document.getElementById('board');
+  if (!board) return;
+  let html = '';
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const key = `${x},${y}`;
+      const isWall = walls.has(key);
+      const isRobot = robot.x === x && robot.y === y;
+      const isTarget = target.x === x && target.y === y;
+      const cls = ['cell', isWall ? 'wall' : '', isTarget ? 'target' : '', isRobot ? 'robot' : ''].join(' ');
+      html += `<div class="${cls}">${isRobot ? '🤖' : (isTarget ? '🎯' : (isWall ? '🧱' : ''))}</div>`;
+    }
+  }
+  board.innerHTML = html;
+}
+function drawCmds() {
+  const el = document.getElementById('cmdList');
+  if (!el) return;
+  el.innerHTML = commands.length ? commands.map(c => `<span>${({ U: '↑', D: '↓', L: '←', R: '→' })[c]}</span>`).join('') : '<span style="background:transparent;color:#8ba0b5;font-weight:500;font-size:12px;width:auto;height:auto">Здесь появятся команды</span>';
+  const st = document.getElementById('robotStatus');
+  if (st) st.textContent = `Команд: ${commands.length}`;
+}
+function addCmd(c) {
+  if (running || commands.length >= 12) return;
+  commands.push(c); drawCmds();
+}
+function clearRobot() {
+  if (running) return;
+  robot = { ...start }; commands = []; drawBoard(); drawCmds();
+  const fb = document.getElementById('fb'); if (fb) fb.className = 'feedback';
+}
+function runRobot() {
+  if (running) return;
+  if (!commands.length) { showToast('Добавь хотя бы одну команду'); return; }
+  running = true;
+  const dirs = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+  let i = 0;
+  const tick = () => {
+    if (i >= commands.length) { finishRun(); return; }
+    const [dx, dy] = dirs[commands[i]];
+    const nx = robot.x + dx, ny = robot.y + dy;
+    const key = `${nx},${ny}`;
+    if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS || walls.has(key)) {
+      running = false;
+      const fb = document.getElementById('fb');
+      if (fb) { fb.className = 'feedback bad'; fb.innerHTML = `<b>Робот столкнулся с препятствием.</b> Проверь маршрут: стены отмечены 🧱. Очисти команды и попробуй снова.`; }
+      setTimeout(() => { clearRobot(); }, 900);
+      return;
+    }
+    robot.x = nx; robot.y = ny; drawBoard(); i++;
+    setTimeout(tick, 260);
+  };
+  tick();
+}
+function finishRun() {
+  running = false;
+  if (robot.x === target.x && robot.y === target.y) {
+    state.score += 1;
+    const fb = document.getElementById('fb');
+    if (fb) { fb.className = 'feedback ok'; fb.innerHTML = '<b>Робот на месте!</b> Ты собрал последовательность команд и довёл его до сервера. Это и есть алгоритм: шаг за шагом к цели.'; }
+    setTimeout(() => { state.level = 3; renderFinish(); }, 1400);
+  } else {
+    const fb = document.getElementById('fb');
+    if (fb) { fb.className = 'feedback bad'; fb.innerHTML = '<b>Робот не дошёл до цели.</b> Посмотри, где он остановился, и добавь или измени команды.'; }
+    running = false;
+  }
+}
+
+// ---------- Finish ----------
+function renderFinish() {
+  const total = state.score;
+  app.innerHTML = `<div class="result">
+    <div class="big">${total === 3 ? '🏆' : '🎯'}</div>
+    <h2>${total === 3 ? 'Уровень пройден!' : 'Хорошая попытка!'}</h2>
+    <p>${total === 3 ? 'Ты нашёл баг, собрал сеть и запрограммировал робота. Это базовые навыки, с которых начинается путь в IT.' : 'Ты попробовал все три задания. Ошибки — часть обучения: попробуй ещё раз и улучши результат.'}</p>
+    <div class="score">${[0, 1, 2].map(i => `<span class="${i < total ? 'on' : ''}">${i < total ? '✓' : i + 1}</span>`).join('')}</div>
+    <p style="color:#12233a;font-weight:700;margin-bottom:2px">Хочешь узнать больше?</p>
+    <p>В СМТ «Импульс» учат на 09.02.07 «Информационные системы и программирование»: разработка, базы данных, сети, тестирование и реальные проекты. Приходи на день открытых дверей или загляни на сайт техникума.</p>
+    <div class="actions" style="justify-content:center">
+      <a class="btn" href="https://www.satehm.ru" target="_blank" rel="noopener" style="text-decoration:none">Узнать о специальности</a>
+      <button class="btn secondary" onclick="startGame()">Пройти ещё раз</button>
+    </div>
+  </div>`;
+}
+
+renderStart();
+</script>
+</body>
+</html>
